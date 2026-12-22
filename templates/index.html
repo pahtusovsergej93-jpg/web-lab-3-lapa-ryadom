@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/static/pet.svg"><title>Лапа рядом — ветеринарная клиника</title>
+<link rel="stylesheet" href="/static/style.css"><script defer src="/static/app.js"></script>
+</head><body data-user="{{ user.pk|default:'' }}">
+<header><a class="brand" href="/">Лапа рядом</a>
+<button id="burger" aria-controls="menu" aria-expanded="false" aria-label="Меню">☰</button>
+<nav id="menu"><a href="/">Главная</a><a href="/services/">Услуги</a><a href="/doctors/">Врачи</a><a href="/booking/">Запись</a>
+<a href="/booking/#basket">Корзина <b id="count">0</b></a>
+<a class="outline" href="/account/">{% if user.is_authenticated %}Кабинет{% else %}Войти{% endif %}</a></nav></header>
+<main>
+{% if section == 'home' %}
+<section class="hero"><h1>Забота о тех, кто всегда рядом</h1>
+<img src="/static/pet.svg" alt="Собака и кошка">
+<p>Ветеринарная клиника для кошек и собак в Москве. Помогаем с первого осмотра до выздоровления и остаёмся на связи после приёма.</p>
+<a class="btn" href="/booking/">Записаться на приём</a></section>
+<ul class="logos"><li>◈ VetExpert</li><li>◉ IDEXX</li><li>zoetis</li><li>✳ Purina</li><li>Hill’s</li><li>✜ Virbac</li></ul>
+{% endif %}
+{% if section == 'home' or section == 'services' %}
+<section><div class="heading"><h2>Услуги</h2><p>Выберите направление, узнайте стоимость и добавьте нужную услугу в корзину.</p></div>
+{% if section == 'services' %}<form action="/api/search" method="get" id="search"><label for="query">Поиск по названию или описанию</label><input id="query" name="query" required maxlength="100" placeholder="Например, анализ крови"><button>Найти</button> <a href="/services/">Сбросить</a></form><p id="results"></p>{% endif %}
+<div class="grid">
+{% for p in products %}{% if section == 'services' or forloop.counter <= 6 %}
+<article class="card" data-id="{{ p.id }}"><h3><span>{{ p.name }}</span></h3><img src="/static/{{ p.image }}" alt="{{ p.name }}"><button class="more" data-view="{{ p.id }}"><i>↗</i> Подробнее</button></article>
+{% endif %}{% endfor %}</div></section>
+{% if section == 'services' %}
+<section><h2>Прайс-лист</h2><table><thead><tr><th scope="col">Услуга</th><th scope="col">Раздел</th><th scope="col">Цена, ₽</th></tr></thead><tbody>
+{% for p in products %}<tr><th scope="row"><a href="?id={{ p.id }}">{{ p.name }}</a></th><td>{{ p.category }}</td><td>{{ p.price }}</td></tr>{% endfor %}</tbody></table></section>
+{% else %}
+<aside><h3>Все услуги и цены</h3><p>В каталоге можно найти услугу по описанию и собрать несколько процедур в одну заявку.</p><a class="btn" href="/services/">Перейти в каталог</a><img src="/static/art3.svg" alt=""></aside>
+<section><div class="heading"><h2>В клинике</h2><p>Три направления работы нашей команды</p></div>
+<div class="dark columns">{% for name in '123' %}<div>{% cycle 'На приёме врач осматривает питомца и отвечает на вопросы о его состоянии.' 'В кабинете диагностики проводим УЗИ, делаем снимки и берём анализы.' 'Для планового ухода можно выбрать вакцинацию, чипирование или стрижку когтей.' %}<p><a href="/services/?id={% cycle '1' '2' '3' %}">Подробнее ↗</a></p></div>{% endfor %}</div></section>
+<section><div class="heading"><h2>Как проходит приём</h2><p>От заявки до повторного осмотра</p></div>
+<ol>{% for step in '123456' %}<li><details {% if forloop.first %}open{% endif %}><summary><strong>0{{ forloop.counter }}</strong>{% cycle 'Выбор услуги' 'Запись' 'Подготовка' 'Осмотр' 'План лечения' 'Повторный визит' %}</summary><p>{% cycle 'Откройте каталог, посмотрите описание и стоимость. Если сомневаетесь, начните с приёма терапевта.' 'Укажите врача, имя питомца и удобный день. Статус появится в кабинете.' 'Возьмите ветеринарный паспорт питомца и результаты прошлых обследований.' 'Врач расспросит о самочувствии питомца и проведёт осмотр.' 'Обсудите с врачом назначения и сроки контрольного визита.' 'Сохранённые заявки можно посмотреть в личном кабинете.' %}</p></details></li>{% endfor %}</ol></section>
+{% endif %}{% endif %}
+{% if section == 'home' or section == 'doctors' %}
+<section><div class="heading"><h2>Врачи</h2><p>Познакомьтесь со специалистами, которые будут заботиться о вашем питомце.</p></div>
+<div class="team">{% for name in doctors %}<article><img src="/static/doctor-{{ forloop.counter }}.jpg" alt="{{ name }}"><h4>{{ name }}</h4>{% cycle 'Терапевт' 'Кардиолог' 'Дерматолог' %}<p>{% cycle '8 лет практики. Профилактика и лечение заболеваний кошек и собак.' '11 лет практики. Диагностика заболеваний сердца и сосудов.' '7 лет практики. Заболевания кожи и аллергические реакции.' %}</p><a href="/booking/?doctor={{ forloop.counter0 }}">Записаться ↗</a></article>{% endfor %}</div></section>
+{% endif %}
+{% if section == 'home' %}
+<section><div class="heading"><h2>Отзывы</h2><p>Впечатления владельцев питомцев</p></div>
+<div class="dark slider">{% for review in reviews %}<figure><blockquote>{{ review.message }}</blockquote><figcaption>{{ review.user.first_name }} · {{ review.rating }}/5</figcaption></figure>{% endfor %}
+{% for n in '123' %}<figure><blockquote>{% cycle '«Моя кошка обычно прячется в переноске. Анна дала ей время освоиться, и осмотр прошёл спокойно. Спасибо за терпение!»' '«Записал пса на УЗИ. Результаты выдали в тот же день и объяснили каждый пункт заключения.»' '«Пришли с щенком на первую прививку. Врач ответила на все вопросы и составила календарь следующих визитов.»' %}</blockquote><figcaption>{% cycle 'Ольга и Буся' 'Антон и Рэй' 'Дарья и Бим' %}</figcaption></figure>{% endfor %}
+<button id="prev" aria-label="Назад">←</button><span id="dots"></span><button id="next" aria-label="Вперёд">→</button></div></section>
+<section><div class="heading"><h2>Обратная связь</h2><p>Оставьте отзыв о посещении клиники.</p></div>
+{% if user.is_authenticated %}<div id="feedback"></div>{% else %}<aside><h3>Расскажите о визите</h3><p>Войдите, чтобы отправить отзыв и следить за его статусом.</p><a class="btn" href="/account/">Войти в кабинет</a><img src="/static/art3.svg" alt=""></aside>{% endif %}</section>
+{% endif %}
+{% if section == 'booking' %}
+<section id="basket"><h1>Запись на приём</h1><h2>Корзина</h2><div id="cart"></div><label for="pick">Выберите услугу</label><select id="pick">{% for p in products %}<option value="{{ p.id }}">{{ p.name }} · {{ p.price }} ₽</option>{% endfor %}</select><button id="add">Добавить в корзину</button></section>
+<section><h2>Заявка</h2>{% if user.is_authenticated %}<form action="/api/order" method="post"><label for="pet">Кличка *</label><input required name="pet" id="pet" maxlength="60"><label for="doctor">Врач *</label><select id="doctor" name="doctor" required>{% for d in doctors %}<option>{{ d }}</option>{% endfor %}</select><label for="day">Желаемый день *</label><input type="date" name="day" required id="day" min="{{ today }}"><button>Отправить заявку</button></form>{% else %}<p>Чтобы оформить запись, войдите в кабинет. Выбранные услуги сохранятся.</p><a class="btn" href="/account/?booking=1">Войти или зарегистрироваться</a>{% endif %}</section>
+<section><h2>Контакты</h2><p>Москва, Крымский Вал, 9 · Ежедневно с 9 до 21. Учебная отметка у Парка Горького.</p><iframe title="Карта проезда" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=37.59,55.725,37.615,55.738&amp;layer=mapnik&amp;marker=55.7311,37.6031"></iframe></section>
+{% endif %}
+{% if section == 'account' %}
+<h1>Личный кабинет</h1>
+{% if user.is_authenticated %}<button id="logout">Выйти</button> {% if user.is_staff %}<a class="outline" href="/admin/">Админ-панель</a>{% endif %}
+<section><h2>Мои заявки</h2><div id="orders"></div><a href="/booking/">Новая запись ↗</a></section>
+<section class="grid"><div id="profile"></div><div id="password"></div></section>
+<section><h2>Мои отзывы</h2><div id="reviews"></div><div id="feedback"></div></section>
+<section><h2>История</h2><div id="history"></div></section>
+{% else %}<div class="grid"><div id="login"></div><div id="register"></div></div>{% endif %}{% endif %}
+</main>
+<footer class="dark"><div><a class="brand" href="/">Лапа рядом</a><a href="/services/">Услуги</a><a href="/doctors/">Врачи</a><a href="/booking/">Контакты</a></div>
+<p>© 2026 Лапа рядом · Учебный проект. Все данные вымышлены.</p><a href="/static/privacy.txt" target="_blank" rel="noopener">Политика конфиденциальности</a> · <a href="/static/privacy.txt" download>Скачать</a></footer>
+<dialog><button id="close" aria-label="Закрыть">×</button><h2></h2><p></p><button id="buy">Добавить в корзину</button></dialog>
+<div id="notice" role="status" hidden></div>
+<div hidden id="catalog">{% for p in products %}<div data-key="{{ p.id }}" data-name="{{ p.name }}" data-price="{{ p.price }}">{{ p.description }} {% for attr in p.property_set.all %}{{ attr.property_name }} — {{ attr.property_value }}.{% endfor %}</div>{% endfor %}</div>
+</body></html>
+
